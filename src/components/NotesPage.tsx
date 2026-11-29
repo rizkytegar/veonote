@@ -1,13 +1,4 @@
-import {
-  Badge,
-  Button,
-  FormControl,
-  FormLabel,
-  Heading,
-  Input,
-  Select,
-} from '@chakra-ui/react';
-import { IconPlus } from '@tabler/icons-react';
+import { IconPin, IconPlus, IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, dateInputValue, formatDate, startOfWeek } from '../dates';
@@ -18,6 +9,7 @@ export interface Filters {
   category: string;
   week: Date;
   weekly: boolean;
+  query: string;
 }
 
 interface Props {
@@ -25,6 +17,7 @@ interface Props {
   filters: Filters;
   onFilter: (filters: Filters) => void;
   onDeleteNote: (id: string) => void;
+  onTogglePin: (id: string) => void;
   onSaveCategory: (category: Category) => boolean;
   onDeleteCategory: (id: string) => boolean;
 }
@@ -34,21 +27,31 @@ export function NotesPage({
   filters,
   onFilter,
   onDeleteNote,
+  onTogglePin,
   onSaveCategory,
   onDeleteCategory,
 }: Props) {
   const [manageCategories, setManageCategories] = useState(false);
-  const { week, weekly, category } = filters;
+  const { week, weekly, category, query } = filters;
+  const search = query.trim().toLocaleLowerCase('id');
+  const hasFilters = Boolean(category || weekly || search);
   const end = addDays(week, 7);
   const notes = workspace.notes
     .filter((note) => {
       const date = new Date(note.date);
       return (
         (!category || note.categoryId === category) &&
-        (!weekly || (date >= week && date < end))
+        (!weekly || (date >= week && date < end)) &&
+        (!search ||
+          note.title.toLocaleLowerCase('id').includes(search) ||
+          note.description.toLocaleLowerCase('id').includes(search))
       );
     })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+        new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
 
   const params = new URLSearchParams();
   if (category) params.set('category', category);
@@ -58,25 +61,23 @@ export function NotesPage({
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <Heading as="h1" size="xl">
-          Catatan
-        </Heading>
+        <h1 className="text-3xl font-semibold tracking-tight">Catatan</h1>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
+          <button
+            className="btn"
+            type="button"
             aria-expanded={manageCategories}
             onClick={() => setManageCategories((open) => !open)}
           >
             Kelola kategori
-          </Button>
-          <Button
-            as={Link}
+          </button>
+          <Link
+            className="btn btn-primary"
             to={{ pathname: '/add-note', search: params.toString() }}
-            colorScheme="purple"
-            leftIcon={<IconPlus size={18} />}
           >
+            <IconPlus size={18} aria-hidden="true" />
             Catatan baru
-          </Button>
+          </Link>
         </div>
       </header>
       {manageCategories && (
@@ -87,10 +88,32 @@ export function NotesPage({
         />
       )}
       <section className="surface p-5" aria-label="Filter catatan">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormControl>
-            <FormLabel>Kategori</FormLabel>
-            <Select
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+          <div className="field-label sm:col-span-2 lg:col-span-1">
+            <label htmlFor="note-search">Cari catatan</label>
+            <span className="relative block">
+              <IconSearch
+                size={18}
+                className="text-muted pointer-events-none absolute left-3 top-3.5"
+                aria-hidden="true"
+              />
+              <input
+                id="note-search"
+                type="search"
+                className="control pl-9"
+                placeholder="Judul atau isi catatan"
+                value={query}
+                onChange={(event) =>
+                  onFilter({ ...filters, query: event.target.value })
+                }
+              />
+            </span>
+          </div>
+          <div className="field-label">
+            <label htmlFor="filter-category">Kategori</label>
+            <select
+              id="filter-category"
+              className="control"
               value={category}
               onChange={(event) =>
                 onFilter({ ...filters, category: event.target.value })
@@ -102,11 +125,13 @@ export function NotesPage({
                   {name}
                 </option>
               ))}
-            </Select>
-          </FormControl>
-          <FormControl>
-            <FormLabel>Rentang waktu</FormLabel>
-            <Select
+            </select>
+          </div>
+          <div className="field-label">
+            <label htmlFor="filter-range">Rentang waktu</label>
+            <select
+              id="filter-range"
+              className="control"
               value={weekly ? 'week' : 'all'}
               onChange={(event) =>
                 onFilter({ ...filters, weekly: event.target.value === 'week' })
@@ -114,14 +139,16 @@ export function NotesPage({
             >
               <option value="week">Per minggu</option>
               <option value="all">Semua tanggal</option>
-            </Select>
-          </FormControl>
+            </select>
+          </div>
         </div>
         {weekly && (
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-            <FormControl maxW="14rem">
-              <FormLabel>Pilih tanggal dalam minggu</FormLabel>
-              <Input
+            <div className="field-label">
+              <label htmlFor="filter-week">Pilih tanggal dalam minggu</label>
+              <input
+                id="filter-week"
+                className="control"
                 type="date"
                 value={dateInputValue(week)}
                 onChange={(event) => {
@@ -130,86 +157,120 @@ export function NotesPage({
                     onFilter({ ...filters, week: startOfWeek(date) });
                 }}
               />
-            </FormControl>
+            </div>
             <nav
               aria-label="Navigasi minggu"
               className="flex flex-wrap items-center gap-2"
             >
-              <Button
-                size="sm"
-                variant="outline"
+              <button
+                className="btn btn-sm"
+                type="button"
                 onClick={() =>
                   onFilter({ ...filters, week: addDays(week, -7) })
                 }
               >
                 Sebelumnya
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
+              </button>
+              <button
+                className="btn btn-sm"
+                type="button"
                 onClick={() => onFilter({ ...filters, week: addDays(week, 7) })}
               >
                 Berikutnya
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
+              </button>
+              <button
+                className="btn btn-quiet btn-sm"
+                type="button"
                 onClick={() =>
                   onFilter({ ...filters, week: startOfWeek(new Date()) })
                 }
               >
                 Minggu ini
-              </Button>
+              </button>
             </nav>
           </div>
         )}
       </section>
-      <p className="text-muted" aria-live="polite">
-        {notes.length} catatan
-        {weekly && ` · ${formatDate(week)} – ${formatDate(addDays(week, 6))}`}
-      </p>
-      {notes.length === 0 && (
-        <p className="surface p-8 text-center text-muted">
-          Belum ada catatan untuk filter ini.
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+        <p className="text-muted text-sm" aria-live="polite">
+          {notes.length} catatan
+          {weekly && ` · ${formatDate(week)} – ${formatDate(addDays(week, 6))}`}
         </p>
+        {hasFilters && (
+          <button
+            type="button"
+            className="btn btn-quiet btn-sm"
+            onClick={() =>
+              onFilter({ ...filters, category: '', weekly: false, query: '' })
+            }
+          >
+            Reset filter
+          </button>
+        )}
+      </div>
+      {notes.length === 0 && (
+        <div className="surface p-8 text-center">
+          <p className="font-semibold">
+            {hasFilters ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan'}
+          </p>
+          <p className="text-muted mt-2">
+            {hasFilters
+              ? 'Coba kata kunci lain atau reset filter.'
+              : 'Buat catatan pertama atau mulai dengan template.'}
+          </p>
+          {!hasFilters && (
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link to="/add-note" className="btn btn-primary">
+                Catatan baru
+              </Link>
+              <Link to="/#templates-title" className="btn">
+                Lihat template
+              </Link>
+            </div>
+          )}
+        </div>
       )}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {notes.map((note) => (
-          <li key={note.id} className="surface flex min-w-0 flex-col p-5">
+          <li key={note.id} className="surface flex min-w-0 flex-col gap-2 p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                colorScheme="purple"
-                className="max-w-full whitespace-normal break-all"
-              >
+              <span className="badge">
                 {
                   workspace.categories.find(({ id }) => id === note.categoryId)
                     ?.name
                 }
-              </Badge>
+              </span>
               <time className="text-sm text-muted" dateTime={note.date}>
                 {formatDate(new Date(note.date))}
               </time>
             </div>
-            <Heading as="h2" size="md" mt="3" overflowWrap="anywhere">
+            <h2 className="text-lg font-semibold [overflow-wrap:anywhere]">
               {note.title}
-            </Heading>
+            </h2>
             <p className="my-3 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
               {note.description}
             </p>
-            <div className="flex gap-2">
-              <Button
-                as={Link}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={`btn btn-sm ${note.pinned ? 'btn-primary' : 'btn-quiet'}`}
+                aria-pressed={Boolean(note.pinned)}
+                aria-label={`Sematkan ${note.title}`}
+                onClick={() => onTogglePin(note.id)}
+              >
+                <IconPin size={16} aria-hidden="true" />
+                {note.pinned ? 'Disematkan' : 'Sematkan'}
+              </button>
+              <Link
+                className="btn btn-sm"
                 to={`/edit-note/${encodeURIComponent(note.id)}`}
-                size="sm"
-                variant="outline"
                 aria-label={`Edit ${note.title}`}
               >
                 Edit
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                colorScheme="red"
+              </Link>
+              <button
+                className="btn btn-quiet btn-danger btn-sm"
+                type="button"
                 aria-label={`Hapus ${note.title}`}
                 onClick={() => {
                   if (window.confirm(`Hapus catatan "${note.title}"?`))
@@ -217,7 +278,7 @@ export function NotesPage({
                 }}
               >
                 Hapus
-              </Button>
+              </button>
             </div>
           </li>
         ))}

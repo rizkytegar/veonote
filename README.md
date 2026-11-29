@@ -7,7 +7,8 @@ Veo Note is a general-purpose notes app with custom categories and nine built-in
 1. Open **Home** for the quick-start guide and built-in templates. Choosing a template opens a new note with its prompts filled in.
 2. In **Catatan** (Notes), choose **Catatan baru** (New note) and enter a title, category, date, and note body. Use **Sisipkan template** (Insert template) to add editable prompts to the note.
 3. Open **Kelola kategori** (Manage categories) to create a category with your own prompts. Deleting a custom category moves its notes to **Umum** (General).
-4. Navigate weeks with **Sebelumnya** (Previous), **Berikutnya** (Next), or the date picker. Weeks run Monday through Sunday in your browser's local time. Choose **Semua tanggal** (All dates) to view notes from every week.
+4. Search by title or note body, and use **Sematkan** (Pin) to keep important notes at the top of matching results. The archive shows all dates by default.
+5. Navigate weeks with **Sebelumnya** (Previous), **Berikutnya** (Next), or the date picker. Weeks run Monday through Sunday in your browser's local time. Choose **Semua tanggal** (All dates) to view notes from every week.
 
 The built-in templates are Developer Worklog, Study Planner, Job Application Tracker, Personal Expense Tracker, Freelancer Timesheet, Meeting Notes, Project Planner, Habit Tracker, and Travel Planner.
 
@@ -19,7 +20,7 @@ To use Veo Note offline, open the production build while online and wait for the
 
 ## Development
 
-Use Node.js 22 and npm. Veo Note uses React, TypeScript, Chakra UI 2, Tailwind CSS 3, and Vite.
+Use Node.js 22 and npm. Veo Note uses React, TypeScript, Tailwind CSS 3, and Vite.
 
 ```sh
 npm ci

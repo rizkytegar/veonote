@@ -11,6 +11,7 @@ export interface Note {
   description: string;
   date: string;
   categoryId: string;
+  pinned?: boolean;
 }
 
 export interface Workspace {
@@ -130,6 +131,7 @@ function readNotes(value: unknown): Note[] {
         title: item.title,
         description: item.description,
         date: item.date,
+        pinned: item.pinned === true,
         categoryId:
           typeof item.categoryId === 'string'
             ? item.categoryId

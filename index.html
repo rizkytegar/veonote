@@ -7,6 +7,24 @@
       name="description"
       content="Catat apa saja, buat kategori sendiri, dan temukan kembali catatan per minggu."
     />
+    <script>
+      (() => {
+        let theme;
+        try {
+          theme =
+            localStorage.getItem('veonote.theme') ||
+            localStorage.getItem('chakra-ui-color-mode');
+        } catch {}
+        const dark =
+          theme === 'dark' ||
+          (theme !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches);
+        const root = document.documentElement;
+        root.classList.toggle('dark', dark);
+        root.dataset.themePreference =
+          theme === 'light' || theme === 'dark' ? 'manual' : 'system';
+      })();
+    </script>
     <title>Veo Note</title>
   </head>
   <body>

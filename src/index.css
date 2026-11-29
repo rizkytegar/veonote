@@ -2,17 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-  .app-shell {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-900 [color-scheme:light] dark:bg-slate-950 dark:text-slate-100 dark:[color-scheme:dark];
   }
 
-  .app-shell :is(select option, select optgroup) {
+  body {
+    @apply min-h-dvh bg-inherit text-inherit antialiased;
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-violet-600 dark:outline-violet-300;
+  }
+
+  option,
+  optgroup {
     @apply bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100;
   }
+}
 
+@layer components {
   .surface {
-    @apply rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900;
+    @apply rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900;
   }
 
   .hero {
@@ -24,10 +35,42 @@
   }
 
   .app-link {
-    @apply rounded-sm font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4;
+    @apply rounded-md px-2 py-1 text-sm font-medium hover:underline sm:px-3;
   }
 
   .app-link[aria-current='page'] {
-    @apply text-violet-700 dark:text-violet-300;
+    @apply bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200;
+  }
+
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-center text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800;
+  }
+
+  .btn-primary {
+    @apply border-violet-700 bg-violet-700 text-white hover:bg-violet-800 dark:border-violet-300 dark:bg-violet-300 dark:text-violet-950 dark:hover:bg-violet-200;
+  }
+
+  .btn-quiet {
+    @apply border-transparent bg-transparent dark:border-transparent dark:bg-transparent;
+  }
+
+  .btn-danger {
+    @apply text-red-700 dark:text-red-300;
+  }
+
+  .btn-sm {
+    @apply min-h-9 px-2.5;
+  }
+
+  .field-label {
+    @apply grid min-w-0 gap-1.5 text-sm font-medium;
+  }
+
+  .control {
+    @apply block min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400;
+  }
+
+  .badge {
+    @apply max-w-full break-all rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200;
   }
 }

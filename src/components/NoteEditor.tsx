@@ -1,13 +1,3 @@
-import {
-  Button,
-  FormControl,
-  FormLabel,
-  Heading,
-  Input,
-  Select,
-  Text,
-  Textarea,
-} from '@chakra-ui/react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { dateInputValue } from '../dates';
@@ -69,6 +59,7 @@ export function NoteEditor({
     onSave({
       id: note?.id ?? crypto.randomUUID(),
       title,
+      pinned: note?.pinned,
       date:
         note && dateInputValue(new Date(note.date)) === day
           ? note.date
@@ -88,18 +79,27 @@ export function NoteEditor({
 
   return (
     <section className="surface mx-auto max-w-2xl p-5 sm:p-8">
-      <Heading as="h1" size="lg" mb="6">
+      <h1 className="mb-6 text-2xl font-semibold [overflow-wrap:anywhere]">
         {note ? 'Edit catatan' : 'Catatan baru'}
-      </Heading>
+      </h1>
       <form onSubmit={submit} className="space-y-5">
-        <FormControl isRequired>
-          <FormLabel>Judul</FormLabel>
-          <Input name="title" defaultValue={note?.title} maxLength={100} />
-        </FormControl>
+        <div className="field-label">
+          <label htmlFor="note-title">Judul</label>
+          <input
+            id="note-title"
+            className="control"
+            required
+            name="title"
+            defaultValue={note?.title}
+            maxLength={100}
+          />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormControl>
-            <FormLabel>Kategori</FormLabel>
-            <Select
+          <div className="field-label">
+            <label htmlFor="note-category">Kategori</label>
+            <select
+              id="note-category"
+              className="control"
               value={categoryId}
               onChange={(event) => setCategoryId(event.target.value)}
             >
@@ -108,49 +108,54 @@ export function NoteEditor({
                   {name}
                 </option>
               ))}
-            </Select>
-          </FormControl>
-          <FormControl isRequired>
-            <FormLabel>Tanggal</FormLabel>
-            <Input
+            </select>
+          </div>
+          <div className="field-label">
+            <label htmlFor="note-date">Tanggal</label>
+            <input
+              id="note-date"
+              className="control"
               type="date"
+              required
               name="date"
               defaultValue={dateInputValue(
                 note ? new Date(note.date) : initialDate,
               )}
             />
-          </FormControl>
+          </div>
         </div>
-        <FormControl>
-          <FormLabel>Isi catatan</FormLabel>
-          <Textarea
+        <div className="field-label">
+          <label htmlFor="note-body">Isi catatan</label>
+          <textarea
+            id="note-body"
+            className="control"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            minH="44"
+            rows={10}
           />
-        </FormControl>
+        </div>
         {category && category.prompts.length > 0 && (
-          <Button
-            variant="outline"
+          <button
+            className="btn"
             type="button"
             onClick={insertTemplate}
-            isDisabled={templateLines.length === 0}
+            disabled={templateLines.length === 0}
           >
             Sisipkan template
-          </Button>
+          </button>
         )}
         {error && (
-          <Text role="alert" className="text-red-700 dark:text-red-300">
+          <p role="alert" className="text-red-700 dark:text-red-300">
             {error}
-          </Text>
+          </p>
         )}
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" colorScheme="purple">
+          <button className="btn btn-primary" type="submit">
             Simpan catatan
-          </Button>
-          <Button as={Link} to="/notes" variant="ghost">
+          </button>
+          <Link className="btn btn-quiet" to="/notes">
             Batal
-          </Button>
+          </Link>
         </div>
       </form>
     </section>
