@@ -3,12 +3,22 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    @apply bg-slate-50 text-slate-900 [color-scheme:light] dark:bg-slate-950 dark:text-slate-100 dark:[color-scheme:dark];
+  :root {
+    --page-background: theme('colors.slate.50');
+    --page-foreground: theme('colors.slate.900');
+    color-scheme: only light;
   }
 
-  body {
-    @apply min-h-dvh bg-inherit text-inherit antialiased;
+  :root.dark {
+    --page-background: theme('colors.slate.950');
+    --page-foreground: theme('colors.slate.100');
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    @apply min-h-dvh bg-[var(--page-background)] text-[color:var(--page-foreground)] antialiased;
   }
 
   :where(a, button, input, select, textarea):focus-visible {
