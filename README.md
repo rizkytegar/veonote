@@ -1,21 +1,25 @@
 # Veo Note
 
-Veo Note adalah ruang catatan umum dengan kategori bebas dan lima template bawaan. Buat catatan harian, pisahkan konteks lewat kategori, dan telusuri arsip berdasarkan minggu.
+Veo Note is a general-purpose notes app with custom categories and five built-in templates. Use it to capture everyday notes, organize them by category, and browse them by week.
 
-## Penggunaan
+## Usage
 
-1. Buka **Home** untuk melihat panduan dan memilih template.
-2. Di **Catatan**, pilih **Catatan baru** dan isi judul, kategori, tanggal, dan isi. **Sisipkan template** menambahkan panduan ke isi catatan yang sedang ditulis.
-3. Pilih **Kelola kategori** untuk membuat kategori dan panduan sendiri. Menghapus kategori kustom memindahkan catatannya ke **Umum**.
-4. Gunakan **Sebelumnya**, **Berikutnya**, atau pemilih tanggal untuk berpindah minggu. Minggu dihitung Senin hingga Minggu menurut waktu lokal browser. Pilih **Semua tanggal** untuk melihat arsip tanpa batas minggu.
+1. Open **Home** for the quick-start guide and built-in templates.
+2. In **Catatan** (Notes), choose **Catatan baru** (New note) and enter a title, category, date, and note body. Use **Sisipkan template** (Insert template) to add editable prompts to the note.
+3. Open **Kelola kategori** (Manage categories) to create a category with your own prompts. Deleting a custom category moves its notes to **Umum** (General).
+4. Navigate weeks with **Sebelumnya** (Previous), **Berikutnya** (Next), or the date picker. Weeks run Monday through Sunday in your browser's local time. Choose **Semua tanggal** (All dates) to view notes from every week.
 
-Template bawaan meliputi Developer Worklog, Study Planner, Job Application Tracker, Personal Expense Tracker, dan Freelancer Timesheet. Masing-masing menyediakan panduan teks yang bisa diedit di catatan.
+The built-in templates are Developer Worklog, Study Planner, Job Application Tracker, Personal Expense Tracker, and Freelancer Timesheet.
 
-Catatan lama dari penyimpanan Veo Note versi sebelumnya pada origin yang sama masuk ke kategori **Umum**. Data tersimpan di `localStorage` pada browser dan origin saat ini. Untuk akses offline, buka build produksi sekali sampai service worker selesai memasang cache. Data dari localhost, Preview, dan Production Vercel tersimpan terpisah.
+## Storage and offline access
 
-## Pengembangan
+Veo Note stores notes in `localStorage` for the current browser and site origin. Notes from an earlier version on the same origin appear in **Umum** (General). Localhost, Vercel Preview, and Vercel Production each have separate storage.
 
-Gunakan Node.js 22 dan npm. Aplikasi memakai React, TypeScript, Chakra UI 2, Tailwind CSS 3, dan Vite.
+To use Veo Note offline, open the production build while online and wait for the service worker to cache the app.
+
+## Development
+
+Use Node.js 22 and npm. Veo Note uses React, TypeScript, Chakra UI 2, Tailwind CSS 3, and Vite.
 
 ```sh
 npm ci
@@ -25,12 +29,12 @@ npm run build
 npm run preview
 ```
 
-Untuk memeriksa mode offline, jalankan `npm run build` lalu `npm run preview`, buka aplikasi, dan tunggu service worker aktif. Aktifkan mode offline di DevTools lalu muat ulang halaman Catatan.
+To test offline access, run the production build and preview commands, open the app, and wait for the service worker to activate. Then enable offline mode in DevTools and reload the Notes page.
 
 ## Vercel
 
-Impor repositori di Vercel dan gunakan preset **Vite**. Perintah build adalah `npm run build` dan direktori output adalah `dist`. Konfigurasi `vercel.json` memungkinkan halaman seperti `/notes` dan `/add-note` dibuka langsung. Gunakan branch `dev/veonote` untuk Preview Deployment.
+Import the repository with the **Vite** preset. Use `npm run build` as the build command and `dist` as the output directory. The included `vercel.json` supports direct navigation to routes such as `/notes` and `/add-note`. Use the `dev/veonote` branch for a Preview Deployment.
 
-## Kontribusi
+## Contributing
 
-Lihat [panduan kontribusi](./contribution.md) dan [panduan Hacktoberfest 2024](https://github.com/rizkytegar/veonote/issues/33).
+See the [contribution guide](./contribution.md).
