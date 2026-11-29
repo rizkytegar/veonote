@@ -1,15 +1,15 @@
 # Veo Note
 
-Veo Note is a general-purpose notes app with custom categories and five built-in templates. Use it to capture everyday notes, organize them by category, and browse them by week.
+Veo Note is a general-purpose notes app with custom categories and nine built-in templates. Use it to capture everyday notes, organize them by category, and browse them by week.
 
 ## Usage
 
-1. Open **Home** for the quick-start guide and built-in templates.
+1. Open **Home** for the quick-start guide and built-in templates. Choosing a template opens a new note with its prompts filled in.
 2. In **Catatan** (Notes), choose **Catatan baru** (New note) and enter a title, category, date, and note body. Use **Sisipkan template** (Insert template) to add editable prompts to the note.
 3. Open **Kelola kategori** (Manage categories) to create a category with your own prompts. Deleting a custom category moves its notes to **Umum** (General).
 4. Navigate weeks with **Sebelumnya** (Previous), **Berikutnya** (Next), or the date picker. Weeks run Monday through Sunday in your browser's local time. Choose **Semua tanggal** (All dates) to view notes from every week.
 
-The built-in templates are Developer Worklog, Study Planner, Job Application Tracker, Personal Expense Tracker, and Freelancer Timesheet.
+The built-in templates are Developer Worklog, Study Planner, Job Application Tracker, Personal Expense Tracker, Freelancer Timesheet, Meeting Notes, Project Planner, Habit Tracker, and Travel Planner.
 
 ## Storage and offline access
 

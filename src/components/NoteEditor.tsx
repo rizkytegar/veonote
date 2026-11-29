@@ -16,14 +16,28 @@ import { generalCategory, type Category, type Note } from '../notes';
 interface Props {
   categories: Category[];
   note?: Note;
+  prefillTemplate?: boolean;
   initialCategory: string;
   initialDate: Date;
   onSave: (note: Note) => void;
 }
 
+function missingTemplateLines(
+  category: Category | undefined,
+  description: string,
+) {
+  const lines = description.split('\n');
+  return (category?.prompts ?? [])
+    .map((prompt) => `${prompt}:`)
+    .filter(
+      (heading) => !lines.some((line) => line.trimStart().startsWith(heading)),
+    );
+}
+
 export function NoteEditor({
   categories,
   note,
+  prefillTemplate = false,
   initialCategory,
   initialDate,
   onSave,
@@ -31,9 +45,14 @@ export function NoteEditor({
   const [categoryId, setCategoryId] = useState(
     note?.categoryId ?? initialCategory,
   );
-  const [description, setDescription] = useState(note?.description ?? '');
-  const [error, setError] = useState('');
   const category = categories.find(({ id }) => id === categoryId);
+  const [description, setDescription] = useState(
+    () =>
+      note?.description ??
+      (prefillTemplate ? missingTemplateLines(category, '').join('\n') : ''),
+  );
+  const [error, setError] = useState('');
+  const templateLines = missingTemplateLines(category, description);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,15 +79,11 @@ export function NoteEditor({
   }
 
   function insertTemplate() {
-    const template = category?.prompts
-      .map((prompt) => `${prompt}: `)
-      .join('\n');
-    if (template)
-      setDescription(
-        description.trimEnd()
-          ? `${description.trimEnd()}\n\n${template}`
-          : template,
-      );
+    setDescription(
+      [description.trimEnd(), templateLines.join('\n')]
+        .filter(Boolean)
+        .join('\n\n'),
+    );
   }
 
   return (
@@ -115,12 +130,17 @@ export function NoteEditor({
           />
         </FormControl>
         {category && category.prompts.length > 0 && (
-          <Button variant="outline" type="button" onClick={insertTemplate}>
+          <Button
+            variant="outline"
+            type="button"
+            onClick={insertTemplate}
+            isDisabled={templateLines.length === 0}
+          >
             Sisipkan template
           </Button>
         )}
         {error && (
-          <Text role="alert" color="red.600">
+          <Text role="alert" className="text-red-700 dark:text-red-300">
             {error}
           </Text>
         )}

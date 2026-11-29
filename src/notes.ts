@@ -63,6 +63,47 @@ export const defaultCategories: Category[] = [
     description: 'Catat pekerjaan, durasi, dan tarif untuk tagihan.',
     prompts: ['Klien', 'Proyek', 'Durasi', 'Tarif per jam'],
   },
+  {
+    id: 'meeting-notes',
+    name: 'Meeting Notes',
+    description: 'Ringkas rapat, keputusan, dan tindak lanjut.',
+    prompts: [
+      'Agenda',
+      'Peserta',
+      'Keputusan',
+      'Tindak lanjut',
+      'Penanggung jawab',
+    ],
+  },
+  {
+    id: 'project-planner',
+    name: 'Project Planner',
+    description: 'Rencanakan hasil, tenggat, dan langkah berikutnya.',
+    prompts: [
+      'Tujuan',
+      'Hasil yang diharapkan',
+      'Tenggat',
+      'Langkah berikutnya',
+    ],
+  },
+  {
+    id: 'habit-tracker',
+    name: 'Habit Tracker',
+    description: 'Catat kebiasaan dan tinjau perkembangannya.',
+    prompts: ['Kebiasaan', 'Target', 'Hasil hari ini', 'Refleksi'],
+  },
+  {
+    id: 'travel-planner',
+    name: 'Travel Planner',
+    description: 'Susun agenda perjalanan, reservasi, dan anggaran.',
+    prompts: [
+      'Tujuan perjalanan',
+      'Jadwal',
+      'Reservasi',
+      'Anggaran',
+      'Barang bawaan',
+    ],
+  },
 ];
 
 const storageKey = 'veonote.workspace.v1';

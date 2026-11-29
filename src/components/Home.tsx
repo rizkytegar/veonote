@@ -70,7 +70,7 @@ export function Home() {
                 <p className="mt-2 text-muted">{description}</p>
                 <Button
                   as={Link}
-                  to={`/add-note?category=${id}`}
+                  to={`/add-note?category=${id}&template=1`}
                   size="sm"
                   mt="3"
                   variant="outline"

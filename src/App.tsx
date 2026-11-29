@@ -109,9 +109,7 @@ function App() {
   }
 
   return (
-    <div
-      className={`${colorMode === 'dark' ? 'dark' : ''} app-shell min-h-screen`}
-    >
+    <div className="app-shell min-h-screen">
       <header className="border-b border-slate-200 dark:border-slate-700">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 text-lg font-bold">
@@ -169,6 +167,7 @@ function App() {
                 key={location.key}
                 categories={workspace.categories}
                 initialCategory={selectedCategory}
+                prefillTemplate={params.get('template') === '1'}
                 initialDate={
                   Number.isNaN(requestedDate.getTime())
                     ? new Date()

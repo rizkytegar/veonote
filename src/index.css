@@ -7,6 +7,10 @@
     @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
   }
 
+  .app-shell :is(select option, select optgroup) {
+    @apply bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100;
+  }
+
   .surface {
     @apply rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900;
   }
