@@ -1,3 +1,29 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .app-shell {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  .surface {
+    @apply rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900;
+  }
+
+  .hero {
+    @apply border border-violet-200 bg-gradient-to-br from-violet-100 to-white dark:border-violet-800 dark:from-violet-950 dark:to-slate-900;
+  }
+
+  .text-muted {
+    @apply text-slate-600 dark:text-slate-300;
+  }
+
+  .app-link {
+    @apply rounded-sm font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4;
+  }
+
+  .app-link[aria-current='page'] {
+    @apply text-violet-700 dark:text-violet-300;
+  }
+}

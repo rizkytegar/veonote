@@ -1,56 +1,36 @@
 # Veo Note
 
-> Please create an issue if you have ideas. Feel free to star this repository if you are interested.
+Veo Note adalah ruang catatan umum dengan kategori bebas dan lima template bawaan. Buat catatan harian, pisahkan konteks lewat kategori, dan telusuri arsip berdasarkan minggu.
 
-## Description  
-Veo Note is a web-based application designed for efficient note-taking and management, built using **React**, **Vite**, and **Tailwind CSS**. The application allows users to add, edit, delete, and filter notes based on weekly ranges. All data is stored locally using **localStorage**, enabling users to access their notes without requiring an internet connection.
+## Penggunaan
 
-## Key Features
-1. **Easy Note Creation**: Users can easily add new notes via the "Add Note" button, and existing notes are displayed in a structured format.
-2. **Weekly Filtering**: Users can filter notes by week. There is an option to select a date range and display all notes within that specific week.
-3. **Paginated Navigation**: The app includes pagination, allowing users to move between weeks with "Next" for the following week and "Prev" for the previous week.
-4. **Edit & Delete Notes**: Each note comes with options to edit or delete, making note management flexible and user-friendly.
-5. **Local Storage (localStorage)**: All note data is stored in **localStorage**, ensuring notes remain accessible even after page reloads.
+1. Buka **Home** untuk melihat panduan dan memilih template.
+2. Di **Catatan**, pilih **Catatan baru** dan isi judul, kategori, tanggal, dan isi. **Sisipkan template** menambahkan panduan ke isi catatan yang sedang ditulis.
+3. Pilih **Kelola kategori** untuk membuat kategori dan panduan sendiri. Menghapus kategori kustom memindahkan catatannya ke **Umum**.
+4. Gunakan **Sebelumnya**, **Berikutnya**, atau pemilih tanggal untuk berpindah minggu. Minggu dihitung Senin hingga Minggu menurut waktu lokal browser. Pilih **Semua tanggal** untuk melihat arsip tanpa batas minggu.
 
-## Tech
-- **React**: Provides a responsive and fast user experience with efficient state management.
-- **Vite**: As a lightweight and fast bundler, it speeds up both the development and build processes compared to traditional tools.
-- **Tailwind CSS**: Simplifies the styling process with its utility-first CSS framework, ensuring consistent and easily modifiable UI.
-- **localStorage**: Local data storage allows the app to be used offline without data loss.
+Template bawaan meliputi Developer Worklog, Study Planner, Job Application Tracker, Personal Expense Tracker, dan Freelancer Timesheet. Masing-masing menyediakan panduan teks yang bisa diedit di catatan.
 
-## Wireframe
+Catatan lama dari penyimpanan Veo Note versi sebelumnya pada origin yang sama masuk ke kategori **Umum**. Data tersimpan di `localStorage` pada browser dan origin saat ini. Untuk akses offline, buka build produksi sekali sampai service worker selesai memasang cache. Data dari localhost, Preview, dan Production Vercel tersimpan terpisah.
 
-This is the wireframe I made, for now it's just an example. The website will be made responsive.
+## Pengembangan
 
-![wireframe](https://github.com/user-attachments/assets/ea8c9b44-2a30-42ed-b9b5-ab2e11e1abc1)
+Gunakan Node.js 22 dan npm. Aplikasi memakai React, TypeScript, Chakra UI 2, Tailwind CSS 3, dan Vite.
 
-## Guidelines for Hacktoberfest 2024 Contributors
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
 
-Read the Hacktoberfest guide here: [Guidelines for Hacktoberfest 2024 Contributors](https://github.com/rizkytegar/veonote/issues/33)
+Untuk memeriksa mode offline, jalankan `npm run build` lalu `npm run preview`, buka aplikasi, dan tunggu service worker aktif. Aktifkan mode offline di DevTools lalu muat ulang halaman Catatan.
 
-## Contributors
+## Vercel
 
-<table>
-  <tbody>
-    <tr>
-      <td>
-        <a href="https://github.com/rizkytegar">
-          <img src="https://avatars.githubusercontent.com/u/55475891?v=4?s=100" width="100px;" alt="Rizky Tegar Pratama"/>
-          <br/>
-          <sub>
-            <b>Rizky Tegar Pratama</b>
-          </sub>
-        </a>
-      </td>
-      <td>
-        <a href="https://github.com/uditjainstjis">
-          <img src="https://avatars.githubusercontent.com/u/83398767?v=4?s=100" width="100px;" alt="Udit Jain"/>
-          <br/>
-          <sub>
-            <b>Udit Jain</b>
-          </sub>
-        </a>
-      </td>
-     </tr>
-  </tbody>
-</table>
+Impor repositori di Vercel dan gunakan preset **Vite**. Perintah build adalah `npm run build` dan direktori output adalah `dist`. Konfigurasi `vercel.json` memungkinkan halaman seperti `/notes` dan `/add-note` dibuka langsung. Gunakan branch `dev/veonote` untuk Preview Deployment.
+
+## Kontribusi
+
+Lihat [panduan kontribusi](./contribution.md) dan [panduan Hacktoberfest 2024](https://github.com/rizkytegar/veonote/issues/33).

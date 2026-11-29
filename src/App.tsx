@@ -1,28 +1,223 @@
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
-import './App.css';
-import NotesProvider from './Components/NotesProvider';
-import ThemeProvider from './Components/ThemeProvider';
-import VeoLayouts from './Layouts/VeoLayouts';
-import AddNotePage from './Pages/AddNotePage';
-import EditNotePage from './Pages/EditNotePage';
-import NotePage from './Pages/NotePage';
+import { Alert, AlertIcon, Button, useColorMode } from '@chakra-ui/react';
+import { IconNotebook } from '@tabler/icons-react';
+import { useState } from 'react';
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
+import { Home } from './components/Home';
+import { NoteEditor } from './components/NoteEditor';
+import { NotesPage, type Filters } from './components/NotesPage';
+import { startOfWeek } from './dates';
+import {
+  defaultCategories,
+  generalCategory,
+  loadWorkspace,
+  saveWorkspace,
+  type Category,
+  type Note,
+  type Workspace,
+} from './notes';
 
-const App = () => {
+function App() {
+  const [initial] = useState(() => {
+    try {
+      return { workspace: loadWorkspace(localStorage), readable: true };
+    } catch {
+      return {
+        workspace: { categories: defaultCategories, notes: [] },
+        readable: false,
+      };
+    }
+  });
+  const [workspace, setWorkspace] = useState(initial.workspace);
+  const [error, setError] = useState('');
+  const [filters, setFilters] = useState<Filters>(() => ({
+    category: '',
+    week: startOfWeek(new Date()),
+    weekly: true,
+  }));
+  const { colorMode, toggleColorMode } = useColorMode();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const requestedCategory = params.get('category');
+  const selectedCategory =
+    workspace.categories.find(({ id }) => id === requestedCategory)?.id ??
+    generalCategory;
+  const requestedDate = new Date(`${params.get('date')}T12:00:00`);
+
+  function commit(next: Workspace) {
+    if (!initial.readable) return false;
+    try {
+      saveWorkspace(localStorage, next);
+      setWorkspace(next);
+      setError('');
+      return true;
+    } catch {
+      setError(
+        'Perubahan belum tersimpan. Periksa ruang penyimpanan dan izin browser, lalu coba lagi.',
+      );
+      return false;
+    }
+  }
+
+  function saveNote(note: Note) {
+    const notes = workspace.notes.some(({ id }) => id === note.id)
+      ? workspace.notes.map((existing) =>
+          existing.id === note.id ? note : existing,
+        )
+      : [...workspace.notes, note];
+
+    if (commit({ ...workspace, notes })) {
+      setFilters({
+        ...filters,
+        category: filters.category ? note.categoryId : '',
+        week: startOfWeek(new Date(note.date)),
+      });
+      navigate('/notes');
+    }
+  }
+
+  function saveCategory(category: Category) {
+    const categories = workspace.categories.some(({ id }) => id === category.id)
+      ? workspace.categories.map((existing) =>
+          existing.id === category.id ? category : existing,
+        )
+      : [...workspace.categories, category];
+    return commit({ ...workspace, categories });
+  }
+
+  function deleteCategory(id: string) {
+    const saved = commit({
+      categories: workspace.categories.filter((category) => category.id !== id),
+      notes: workspace.notes.map((note) =>
+        note.categoryId === id
+          ? { ...note, categoryId: generalCategory }
+          : note,
+      ),
+    });
+    if (saved && filters.category === id)
+      setFilters({ ...filters, category: generalCategory });
+    return saved;
+  }
+
   return (
-    <ThemeProvider>
-      <NotesProvider>
-        <Router>
-          <VeoLayouts>
-            <Routes>
-              <Route path="/" element={<NotePage />} />
-              <Route path="/add-note" element={<AddNotePage />} />
-              <Route path="/edit-note/:id" element={<EditNotePage />} />
-            </Routes>
-          </VeoLayouts>
-        </Router>
-      </NotesProvider>
-    </ThemeProvider>
+    <div
+      className={`${colorMode === 'dark' ? 'dark' : ''} app-shell min-h-screen`}
+    >
+      <header className="border-b border-slate-200 dark:border-slate-700">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold">
+            <IconNotebook aria-hidden="true" />
+            Veo Note
+          </Link>
+          <nav
+            aria-label="Navigasi utama"
+            className="flex flex-wrap items-center gap-3 sm:gap-5"
+          >
+            <NavLink to="/" end className="app-link">
+              Home
+            </NavLink>
+            <NavLink to="/notes" className="app-link">
+              Catatan
+            </NavLink>
+            <Button size="sm" variant="outline" onClick={toggleColorMode}>
+              {colorMode === 'light' ? 'Mode gelap' : 'Mode terang'}
+            </Button>
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+        {(!initial.readable || error) && (
+          <Alert status="error" mb="5" borderRadius="lg">
+            <AlertIcon />
+            {error ||
+              'Data catatan gagal dibaca. Perubahan dinonaktifkan agar data lama tetap aman.'}
+          </Alert>
+        )}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route
+            path="/notes"
+            element={
+              <NotesPage
+                workspace={workspace}
+                filters={filters}
+                onFilter={setFilters}
+                onDeleteNote={(id) => {
+                  commit({
+                    ...workspace,
+                    notes: workspace.notes.filter((note) => note.id !== id),
+                  });
+                }}
+                onSaveCategory={saveCategory}
+                onDeleteCategory={deleteCategory}
+              />
+            }
+          />
+          <Route
+            path="/add-note"
+            element={
+              <NoteEditor
+                key={location.key}
+                categories={workspace.categories}
+                initialCategory={selectedCategory}
+                initialDate={
+                  Number.isNaN(requestedDate.getTime())
+                    ? new Date()
+                    : requestedDate
+                }
+                onSave={saveNote}
+              />
+            }
+          />
+          <Route
+            path="/edit-note/:id"
+            element={<EditNote workspace={workspace} onSave={saveNote} />}
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
   );
-};
+}
+
+function EditNote({
+  workspace,
+  onSave,
+}: {
+  workspace: Workspace;
+  onSave: (note: Note) => void;
+}) {
+  const { id } = useParams();
+  const note = workspace.notes.find((item) => item.id === id);
+  if (!note)
+    return (
+      <Alert status="warning">
+        <AlertIcon />
+        Catatan ini tidak ditemukan.
+        <Button as={Link} to="/notes" ml="4">
+          Kembali
+        </Button>
+      </Alert>
+    );
+  return (
+    <NoteEditor
+      key={note.id}
+      categories={workspace.categories}
+      note={note}
+      initialCategory={generalCategory}
+      initialDate={new Date()}
+      onSave={onSave}
+    />
+  );
+}
 
 export default App;
