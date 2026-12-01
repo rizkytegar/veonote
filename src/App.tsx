@@ -1,5 +1,5 @@
-import { IconMoon, IconNotebook, IconSun } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
+import { IconNotebook } from '@tabler/icons-react';
+import { useState } from 'react';
 import {
   Link,
   NavLink,
@@ -43,36 +43,6 @@ function App() {
     weekly: false,
     query: '',
   }));
-  const [dark, setDark] = useState(() =>
-    document.documentElement.classList.contains('dark'),
-  );
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-color-scheme: dark)');
-
-    function followSystem(event: MediaQueryListEvent) {
-      const root = document.documentElement;
-      if (root.dataset.themePreference === 'manual') return;
-      root.classList.toggle('dark', event.matches);
-      setDark(event.matches);
-    }
-
-    preference.addEventListener('change', followSystem);
-    return () => preference.removeEventListener('change', followSystem);
-  }, []);
-
-  function toggleColorMode() {
-    const next = !dark;
-    const root = document.documentElement;
-    root.dataset.themePreference = 'manual';
-    root.classList.toggle('dark', next);
-    setDark(next);
-    try {
-      localStorage.setItem('veonote.theme', next ? 'dark' : 'light');
-    } catch {
-      // The theme still applies for this session when storage is unavailable.
-    }
-  }
   const navigate = useNavigate();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -140,7 +110,7 @@ function App() {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 text-lg font-bold">
             <IconNotebook aria-hidden="true" />
@@ -156,18 +126,6 @@ function App() {
             <NavLink to="/notes" className="app-link">
               Catatan
             </NavLink>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={toggleColorMode}
-            >
-              {dark ? (
-                <IconSun size={16} aria-hidden="true" />
-              ) : (
-                <IconMoon size={16} aria-hidden="true" />
-              )}
-              {dark ? 'Mode terang' : 'Mode gelap'}
-            </button>
           </nav>
         </div>
       </header>
@@ -175,7 +133,7 @@ function App() {
         {(!initial.readable || error) && (
           <div
             role="alert"
-            className="surface mb-5 p-4 text-red-700 dark:text-red-300"
+            className="surface mb-5 p-4 text-red-700"
           >
             {error ||
               'Data catatan gagal dibaca. Perubahan dinonaktifkan agar data lama tetap aman.'}

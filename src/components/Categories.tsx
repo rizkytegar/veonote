@@ -52,7 +52,7 @@ export function Categories({ categories, onSave, onDelete }: Props) {
         Kelola kategori
       </h2>
       {custom.length > 0 && (
-        <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-700">
+        <ul className="mt-4 divide-y divide-slate-200">
           {custom.map((category) => (
             <li
               key={category.id}

@@ -145,7 +145,7 @@ export function NoteEditor({
           </button>
         )}
         {error && (
-          <p role="alert" className="text-red-700 dark:text-red-300">
+          <p role="alert" className="text-red-700">
             {error}
           </p>
         )}

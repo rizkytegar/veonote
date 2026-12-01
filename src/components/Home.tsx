@@ -17,7 +17,7 @@ export function Home() {
         <h1 className="max-w-2xl text-3xl sm:text-5xl font-semibold [overflow-wrap:anywhere]">
           Catat apa saja. Kelompokkan sesuai kebutuhan.
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-slate-600 dark:text-slate-300">
+        <p className="mt-5 max-w-xl text-lg text-slate-600">
           Simpan ide sehari-hari, lacak lamaran kerja, atau susun rencana
           belajar dalam satu ruang catatan.
         </p>
